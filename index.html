@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Texas Hold'em Trainer — Langsung Main</title>
+  <style>
+    :root {
+      --bg-dark: #091310;
+      --bg-card: #11221c;
+      --bg-card-2: #183027;
+      --felt: #145339;
+      --felt-dark: #0b3322;
+      --gold: #eab308;
+      --gold-soft: rgba(234, 179, 8, 0.16);
+      --text: #f3f7f5;
+      --muted: #a1b8af;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --info: #38bdf8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #162e25 0%, var(--bg-dark) 72%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .brand-badge {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #111827;
+      border-color: var(--gold);
+      font-weight: 800;
+    }
+
+    .btn-green {
+      background: var(--accent);
+      color: #052010;
+      border-color: var(--accent);
+      font-weight: 800;
+    }
+
+    .btn-red {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.65rem, 3.6vw, 2.3rem);
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 16px;
+    }
+
+    .mode-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .mode-icon {
+      font-size: 1.85rem;
+      margin-bottom: 6px;
+    }
+
+    .mode-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .mode-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: rgba(234, 179, 8, 0.45);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 13px;
+      margin-top: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1713;
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    .inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .error-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .info-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-size: 0.86rem;
+    }
+
+    .winner-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+      font-weight: 700;
+      display: none;
+    }
+
+    .table-felt {
+      background: radial-gradient(circle at center, var(--felt) 0%, var(--felt-dark) 100%);
+      border: 3px solid rgba(234, 179, 8, 0.35);
+      border-radius: 26px;
+      padding: 20px 16px;
+      margin-bottom: 16px;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .table-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
+    .pill {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .cards-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px 0;
+      min-height: 92px;
+      align-items: center;
+    }
+
+    .card {
+      width: 64px;
+      height: 90px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #111827;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 7px;
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      user-select: none;
+    }
+
+    .card.red {
+      color: #dc2626;
+    }
+
+    .card.back {
+      background: repeating-linear-gradient(
+        45deg,
+        #1e3a8a,
+        #1e3a8a 6px,
+        #172554 6px,
+        #172554 12px
+      );
+      border: 2px solid #93c5fd;
+      color: transparent;
+    }
+
+    .card-top {
+      font-size: 0.92rem;
+      line-height: 1;
+    }
+
+    .card-mid {
+      font-size: 1.45rem;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .card-bot {
+      font-size: 0.82rem;
+      line-height: 1;
+      text-align: right;
+      transform: rotate(180deg);
+    }
+
+    .seats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .seat-box {
+      background: rgba(9, 19, 16, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .seat-box.active-turn {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
+    }
+
+    .log-box {
+      background: #08100d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      max-height: 165px;
+      overflow-y: auto;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .log-line {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+    }
+
+    .learn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 12px;
+    }
+
+    .learn-card {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    a.ext-link {
+      color: #7dd3fc;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header navigasi utama -->
+    <header class="topbar">
+      <div class="brand">
+        <span>♠️ Texas Hold'em Trainer</span>
+        <span class="brand-badge">Siap Main</span>
+      </div>
+      <div class="inline-row">
+        <button id="btn-home" class="btn btn-sm" type="button">🏠 Menu Utama</button>
+      </div>
+    </header>
+
+    <!-- 1. MENU UTAMA -->
+    <section id="main-menu-screen" class="screen active">
+      <div class="hero">
+        <h1>Texas Hold'em — Langsung Main</h1>
+        <p>Pilih mode di bawah untuk langsung bermain melawan Bot, Mabar Online (dengan URL &amp; PIN sendiri) / Mabar 1 HP, atau latihan aturan &amp; kombinasi kartu.</p>
+      </div>
+
+      <div class="mode-grid">
+        <article class="mode-card">
+          <div>
+            <div class="mode-icon">🤖</div>
+            <h2 class="mode-title">Main VS Bot (Instan)</h2>
+            <p class="mode-desc">Langsung mulai ronde 1v1 melawan Bot Pelatih (1.000 poin), lengkap dengan tombol Check/Call, Raise, Fold, Coach Tip, dan Ronde Baru.</p>
+          </div>
+          <button id="menu-open-bot" class="btn btn-green" type="button">▶ Main VS Bot Sekarang</button>
+        </article>
+
+        <article class="mode-card">
+          <div>
+            <div class="mode-icon">🌐</div>
+            <h2 class="mode-title">Multiplayer (Mabar)</h2>
+            <p class="mode-desc">Mabar Online lewat URL sendiri atau JSONBin dengan sandi angka 4–6 digit, atau langsung main bergantian di 1 HP (Pass &amp; Play).</p>
+          </div>
+          <button id="menu-open-mabar" class="btn btn-gold" type="button">Buka Menu Mabar →</button>
+        </article>
+
+        <article class="mode-card">
+          <div>
+            <div class="mode-icon">📚</div>
+            <h2 class="mode-title">Learn (Belajar)</h2>
+            <p class="mode-desc">Pelajari 5 tahapan ronde, urutan 10 kombinasi kartu poker, dan coba kuis skenario keputusan langsung di browser.</p>
+          </div>
+          <button id="menu-open-learn" class="btn" type="button">Buka Akademi Learn →</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. SETUP MABAR -->
+    <section id="mabar-setup-screen" class="screen">
+      <div class="panel">
+        <div class="inline-row" style="justify-content: space-between; margin-bottom: 10px;">
+          <h2>🌐 Multiplayer (Mabar)</h2>
+          <button id="mabar-back-home" class="btn btn-sm" type="button">← Kembali</button>
+        </div>
+
+        <div class="tabs">
+          <button id="tab-mabar-local" class="tab-btn active" type="button">Mabar 1 HP (Langsung Main)</button>
+          <button id="tab-mabar-online" class="tab-btn" type="button">Mabar Online (URL &amp; PIN)</button>
+        </div>
+
+        <!-- Tab Mabar 1 HP -->
+        <div id="mabar-local-panel">
+          <p class="mode-desc" style="margin-bottom: 12px;">Main bergantian di 1 perangkat (2–4 pemain) dengan layar tutup kartu otomatis antar giliran.</p>
+          <div class="form-grid">
+            <div>
+              <label for="local-player-count">Jumlah Pemain</label>
+              <select id="local-player-count">
+                <option value="2" selected>2 Pemain</option>
+                <option value="3">3 Pemain</option>
+                <option value="4">4 Pemain</option>
+              </select>
+            </div>
+            <div>
+              <label for="local-p1">Nama Pemain 1</label>
+              <input id="local-p1" type="text" value="Pemain 1" maxlength="16" />
+            </div>
+            <div>
+              <label for="local-p2">Nama Pemain 2</label>
+              <input id="local-p2" type="text" value="Pemain 2" maxlength="16" />
+            </div>
+            <div>
+              <label for="local-p3">Nama Pemain 3 (Opsional)</label>
+              <input id="local-p3" type="text" value="Pemain 3" maxlength="16" />
+            </div>
+            <div>
+              <label for="local-p4">Nama Pemain 4 (Opsional)</label>
+              <input id="local-p4" type="text" value="Pemain 4" maxlength="16" />
+            </div>
+          </div>
+          <div class="inline-row" style="margin-top: 16px;">
+            <button id="btn-start-local-game" class="btn btn-green" type="button">▶ Mulai Mabar 1 HP</button>
+          </div>
+        </div>
+
+        <!-- Tab Mabar Online -->
+        <div id="mabar-online-panel" style="display: none;">
+          <div class="info-box">
+            <strong>Endpoint Default JSONBin:</strong>
+            <a class="ext-link" href="https://jsonbin.io/6b17f96e9ae09061bba0036a" target="_blank" rel="noopener">jsonbin.io/6b17f96e9ae09061bba0036a</a>
+            &nbsp;|&nbsp;
+            <a class="ext-link" href="https://api.jsonbin.io/v3/b/6b17f96e9ae09061bba0036a" target="_blank" rel="noopener">API v3/b/6b17f96e9ae09061bba0036a</a>
+            <div class="inline-row" style="margin-top: 8px;">
+              <button id="btn-copy-bin-url" class="btn btn-sm" type="button">📋 Salin URL Aktif</button>
+              <span id="sync-status-badge" class="pill">Status: Siap</span>
+              <span id="sync-last-time" style="font-size: 0.8rem; color: #cbd5e1;">Sinkron: -</span>
+              <button id="btn-manual-sync" class="btn btn-sm" type="button">🔄 Sinkronkan Sekarang</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label for="online-custom-url">URL Backend / JSONBin Sendiri</label>
+              <div class="inline-row">
+                <input id="online-custom-url" type="text" value="https://api.jsonbin.io/v3/b/6b17f96e9ae09061bba0036a" placeholder="https://..." />
+                <button id="btn-reset-default-url" class="btn btn-sm" type="button">↺ Default</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="online-player-name">Nama Pemain</label>
+              <input id="online-player-name" type="text" maxlength="18" placeholder="Contoh: Raka" />
+            </div>
+
+            <div>
+              <label for="online-room-pin">Sandi Angka Room (4–6 Digit)</label>
+              <div class="inline-row">
+                <input id="online-room-pin" type="text" inputmode="numeric" maxlength="6" placeholder="Contoh: 482910" />
+                <button id="btn-gen-pin" class="btn btn-sm" type="button">🎲 Acak PIN</button>
+                <button id="btn-copy-pin" class="btn btn-sm" type="button">📋 Salin</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="online-room-access">Mode Akses Room</label>
+              <select id="online-room-access">
+                <option value="pin">Terkunci Sandi Angka</option>
+                <option value="public">Publik / Terbuka</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="online-master-key">X-Master-Key JSONBin (Opsional)</label>
+              <input id="online-master-key" type="password" placeholder="Kosongkan bila tidak perlu" />
+            </div>
+          </div>
+
+          <div class="inline-row" style="margin-top: 16px;">
+            <button id="btn-create-online-room" class="btn btn-gold" type="button">+ Buat Room Baru</button>
+            <button id="btn-join-online-room" class="btn btn-green" type="button">Gabung Room →</button>
+          </div>
+
+          <div id="online-setup-error" class="error-box"></div>
+        </div>
+      </div>
+
+      <!-- Lobi Room Online -->
+      <div id="online-lobby-card" class="panel" style="display: none;">
+        <div class="inline-row" style="justify-content: space-between;">
+          <div>
+            <h3>Lobi Room: <span id="lobby-pin-display" style="color: var(--gold);"></span></h3>
+            <p id="lobby-access-label" style="font-size: 0.85rem; color: var(--muted);"></p>
+          </div>
+          <div class="inline-row">
+            <button id="btn-start-online-match" class="btn btn-green" type="button">▶ Mulai Ronde</button>
+            <button id="btn-leave-online-room" class="btn btn-red btn-sm" type="button">Keluar Room</button>
+          </div>
+        </div>
+        <div id="lobby-players-list" class="seats-grid" style="margin-top: 12px;"></div>
+      </div>
+    </section>
+
+    <!-- 3. AREA PERMAINAN -->
+    <section id="game-screen" class="screen">
+      <div class="table-felt">
+        <div class="table-meta">
+          <span id="game-mode-badge" class="pill">Mode: VS Bot</span>
+          <span id="game-stage-badge" class="pill">Tahap: Pre-Flop</span>
+          <span id="game-pot-badge" class="pill" style="color: var(--gold);">Pot: 0</span>
+        </div>
+
+        <div style="text-align: center; font-size: 0.84rem; color: #d1fae5;">Kartu Komunitas (Board)</div>
+        <div id="community-cards" class="cards-row"></div>
+
+        <div id="seats-container" class="seats-grid"></div>
+        <div id="winner-banner" class="winner-banner"></div>
+      </div>
+
+      <div id="privacy-shield" class="panel" style="display: none; text-align: center;">
+        <h3 style="margin-bottom: 8px;">🔒 Layar Privasi Giliran</h3>
+        <p id="privacy-text" style="color: var(--muted); margin-bottom: 14px;">Serahkan HP ke pemain berikutnya, lalu tekan tombol di bawah untuk melihat kartu.</p>
+        <button id="btn-reveal-turn" class="btn btn-gold" type="button">Tampilkan Kartu Saya</button>
+      </div>
+
+      <div id="action-panel" class="panel">
+        <div class="inline-row" style="justify-content: space-between; margin-bottom: 12px;">
+          <div>
+            <strong id="active-turn-label">Giliran Aktif</strong>
+            <div id="hand-eval-label" style="font-size: 0.86rem; color: var(--gold);"></div>
+          </div>
+          <div class="inline-row">
+            <button id="btn-new-hand" class="btn btn-sm btn-gold" type="button">↻ Ronde Baru</button>
+            <button id="btn-reset-chips" class="btn btn-sm" type="button">💰 Reset 1.000 Poin</button>
+          </div>
+        </div>
+
+        <div class="inline-row">
+          <button id="btn-fold" class="btn btn-red" type="button">Fold</button>
+          <button id="btn-check-call" class="btn btn-green" type="button">Check / Call</button>
+          <input id="raise-amount" type="number" min="20" step="20" value="40" style="width: 110px;" />
+          <button id="btn-raise" class="btn btn-gold" type="button">Raise</button>
+        </div>
+
+        <div id="coach-tip-box" class="info-box" style="margin-top: 14px;">
+          <strong>Coach Tip:</strong> Mulai ronde untuk mendapatkan saran posisi, pot odds, dan kekuatan tangan.
+        </div>
+      </div>
+
+      <div class="panel">
+        <h4 style="margin-bottom: 8px;">Catatan Ronde</h4>
+        <div id="game-log" class="log-box"></div>
+      </div>
+    </section>
+
+    <!-- 4. AKADEMIK LEARN -->
+    <section id="learn-screen" class="screen">
+      <div class="panel">
+        <div class="inline-row" style="justify-content: space-between; margin-bottom: 12px;">
+          <h2>📚 Learn — Akademi Texas Hold'em</h2>
+          <button id="learn-back-home" class="btn btn-sm" type="button">← Kembali</button>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn learn-tab active" data-learn-tab="stages" type="button">1. 5 Tahapan Ronde</button>
+          <button class="tab-btn learn-tab" data-learn-tab="hands" type="button">2. 10 Kombinasi Kartu</button>
+          <button class="tab-btn learn-tab" data-learn-tab="quiz" type="button">3. Kuis Skenario</button>
+        </div>
+
+        <div id="learn-tab-stages" class="learn-content">
+          <div class="learn-grid">
+            <div class="learn-card"><strong>1. Blinds &amp; Hole Cards</strong><p class="mode-desc">Small Blind &amp; Big Blind dipasang sebelum kartu dibagikan. Tiap pemain mendapat 2 kartu tertutup.</p></div>
+            <div class="learn-card"><strong>2. Pre-Flop</strong><p class="mode-desc">Putaran taruhan pertama setelah melihat 2 kartu tangan sendiri sebelum kartu meja dibuka.</p></div>
+            <div class="learn-card"><strong>3. The Flop</strong><p class="mode-desc">3 kartu komunitas pertama dibuka bersama di tengah meja, diikuti ronde taruhan kedua.</p></div>
+            <div class="learn-card"><strong>4. The Turn</strong><p class="mode-desc">Kartu komunitas ke-4 dibuka (sering mengubah draw/kombinasi), lalu taruhan ketiga.</p></div>
+            <div class="learn-card"><strong>5. The River &amp; Showdown</strong><p class="mode-desc">Kartu komunitas ke-5 dibuka. Taruhan terakhir, lalu kartu dibuka untuk menentukan pemenang 5 kartu terbaik.</p></div>
+          </div>
+        </div>
+
+        <div id="learn-tab-hands" class="learn-content" style="display: none;">
+          <div id="hand-rankings-list" class="learn-grid"></div>
+        </div>
+
+        <div id="learn-tab-quiz" class="learn-content" style="display: none;">
+          <div id="quiz-container" class="learn-card"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_JSONBIN_URL = "https://api.jsonbin.io/v3/b/6b17f96e9ae09061bba0036a";
+      const STORAGE_KEY_STATE = "poker_trainer_jsonbin_state_v1";
+      const STORAGE_KEY_MASTER = "poker_trainer_jsonbin_master_key_v1";
+      const STORAGE_KEY_CUSTOM_URL = "poker_trainer_custom_endpoint_url_v1";
+
+      const SUITS = ["♠", "♥", "♦", "♣"];
+      const RANKS = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+      const RANK_VAL = Object.fromEntries(RANKS.map((r, i) => [r, i + 2]));
+
+      const HAND_RANKINGS = [
+        { rank: 10, name: "Royal Flush", desc: "10, J, Q, K, A dengan satu jenis bunga yang sama." },
+        { rank: 9, name: "Straight Flush", desc: "5 kartu berurutan satu bunga yang sama." },
+        { rank: 8, name: "Four of a Kind", desc: "4 kartu dengan angka yang sama." },
+        { rank: 7, name: "Full House", desc: "3 kartu sama angka (Three of a Kind) + 2 kartu sama angka (One Pair)." },
+        { rank: 6, name: "Flush", desc: "5 kartu satu bunga yang sama walau tidak berurutan." },
+        { rank: 5, name: "Straight", desc: "5 kartu berurutan berbeda bunga (A-2-3-4-5 juga dihitung)." },
+        { rank: 4, name: "Three of a Kind", desc: "3 kartu dengan angka yang sama." },
+        { rank: 3, name: "Two Pair", desc: "2 pasang kartu berbeda yang masing-masing berpasangan." },
+        { rank: 2, name: "One Pair", desc: "2 kartu dengan angka yang sama." },
+        { rank: 1, name: "High Card", desc: "Tidak ada kombinasi di atas; pemenang ditentukan kartu tertinggi." }
+      ];
+
+      const QUIZ_QUESTIONS = [
+        {
+          q: "Di Pre-Flop, kamu memegang A♠ A♥ di posisi akhir (Button) dan lawan melakukan Raise kecil. Pilihan terbaik?",
+          options: ["Fold", "Call atau Re-Raise (3-Bet)", "Check"],
+          answer: 1,
+          explain: "Pocket Aces (AA) adalah tangan awal terkuat di Texas Hold'em. Re-raise membantu membangun pot dan mengisolasi lawan."
+        },
+        {
+          q: "Di Flop kamu punya 4 kartu sekop (Flush Draw) dan masih ada Turn serta River. Apa keunggulannya?",
+          options: ["Peluang melengkapi Flush sekitar ~35% (9 outs x 4)", "Pasti menang otomatis", "Tidak punya peluang lagi"],
+          answer: 0,
+          explain: "Ada 13 kartu sekop di deck; jika kamu memegang/melihat 4 kartu sekop, tersisa 9 kartu outs dengan dua kartu meja lagi."
+        },
+        {
+          q: "Tahapan manakah yang membuka 3 kartu komunitas pertama di meja?",
+          options: ["Pre-Flop", "The Flop", "The River"],
+          answer: 1,
+          explain: "The Flop membuka 3 kartu komunitas pertama secara bersamaan."
+        }
+      ];
+
+      const app = {
+        mode: "bot",
+        stage: "Pre-Flop",
+        deck: [],
+        community: [],
+        pot: 0,
+        currentBet: 0,
+        players: [],
+        turnIndex: 0,
+        logs: [],
+        winnerSummary: "",
+        localHiddenForTurn: false,
+        botTimer: null,
+        quizIndex: 0,
+        online: {
+          pin: "",
+          playerId: "",
+          playerName: "",
+          accessMode: "pin",
+          pollTimer: null,
+          roomData: null
+        }
+      };
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function clearBotTimer() {
+        if (app.botTimer) {
+          clearTimeout(app.botTimer);
+          app.botTimer = null;
+        }
+      }
+
+      function showScreen(screenId) {
+        if (screenId !== "game-screen") clearBotTimer();
+        ["main-menu-screen", "mabar-setup-screen", "game-screen", "learn-screen"].forEach((id) => {
+          const el = $(id);
+          if (el) el.classList.toggle("active", id === screenId);
+        });
+      }
+
+      function getEndpointUrl() {
+        const input = $("online-custom-url");
+        let raw = input && input.value.trim() ? input.value.trim() : "";
+        if (!raw) {
+          try { raw = (localStorage.getItem(STORAGE_KEY_CUSTOM_URL) || "").trim(); } catch (e) {}
+        }
+        if (!raw) raw = DEFAULT_JSONBIN_URL;
+        try { localStorage.setItem(STORAGE_KEY_CUSTOM_URL, raw); } catch (e) {}
+        return raw.replace(/\/+$/, "");
+      }
+
+      function normalizeReadUrl(baseUrl) {
+        if (/api\.jsonbin\.io\/v3\/b\//i.test(baseUrl) && !/\/(latest|\d+)$/i.test(baseUrl)) {
+          return baseUrl + "/latest";
+        }
+        return baseUrl;
+      }
+
+      function extractRoomsPayload(data) {
+        if (!data || typeof data !== "object") return null;
+        if (data.record && typeof data.record === "object" && data.record.rooms) return data.record;
+        if (data.rooms && typeof data.rooms === "object") return data;
+        return null;
+      }
+
+      function showOnlineSetupError(msg) {
+        const box = $("online-setup-error");
+        if (!box) return;
+        if (!msg) {
+          box.style.display = "none";
+          box.textContent = "";
+          return;
+        }
+        box.style.display = "block";
+        box.textContent = msg;
+      }
+
+      function setSyncStatus(statusText, timeStr) {
+        const badge = $("sync-status-badge");
+        const timeEl = $("sync-last-time");
+        if (badge) badge.textContent = "Status: " + statusText;
+        if (timeEl && timeStr) timeEl.textContent = "Sinkron: " + timeStr;
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function copyTextToClipboardFallback(text) {
+        if (!text) return Promise.resolve(false);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function generateNumericPin(len = 6) {
+        let out = "";
+        for (let i = 0; i < len; i++) {
+          out += Math.floor(Math.random() * 10);
+        }
+        if (/^0+$/.test(out)) out = "482910".slice(0, len);
+        return out;
+      }
+
+      function getMasterKey() {
+        const input = $("online-master-key");
+        if (input && input.value.trim()) {
+          const k = input.value.trim();
+          try { localStorage.setItem(STORAGE_KEY_MASTER, k); } catch (e) {}
+          return k;
+        }
+        try {
+          return localStorage.getItem(STORAGE_KEY_MASTER) || "";
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function readLocalBinCache() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_STATE);
+          if (!raw) return { rooms: {} };
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" && parsed.rooms ? parsed : { rooms: {} };
+        } catch (e) {
+          return { rooms: {} };
+        }
+      }
+
+      function writeLocalBinCache(payload) {
+        try {
+          localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      async function fetchBinState() {
+        const endpoint = getEndpointUrl();
+        const readUrl = normalizeReadUrl(endpoint);
+        const headers = { "Content-Type": "application/json" };
+        const masterKey = getMasterKey();
+        if (masterKey) headers["X-Master-Key"] = masterKey;
+
+        try {
+          const res = await fetch(readUrl, { method: "GET", headers });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const json = await res.json();
+          const record = extractRoomsPayload(json) || readLocalBinCache();
+          writeLocalBinCache(record);
+          const now = new Date().toLocaleTimeString("id-ID", { hour12: false });
+          setSyncStatus("Terhubung URL", now);
+          return record;
+        } catch (err) {
+          const cached = readLocalBinCache();
+          const now = new Date().toLocaleTimeString("id-ID", { hour12: false });
+          setSyncStatus("Cache Lokal (" + err.message + ")", now);
+          return cached;
+        }
+      }
+
+      async function saveBinState(nextState) {
+        writeLocalBinCache(nextState);
+        const endpoint = getEndpointUrl();
+        const headers = { "Content-Type": "application/json" };
+        const masterKey = getMasterKey();
+        if (masterKey) headers["X-Master-Key"] = masterKey;
+
+        try {
+          const res = await fetch(endpoint, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify(nextState)
+          });
+          const now = new Date().toLocaleTimeString("id-ID", { hour12: false });
+          if (res.ok) {
+            setSyncStatus("Tersimpan ke URL", now);
+          } else {
+            setSyncStatus("Tersimpan Lokal (HTTP " + res.status + ")", now);
+          }
+        } catch (err) {
+          const now = new Date().toLocaleTimeString("id-ID", { hour12: false });
+          setSyncStatus("Tersimpan Lokal", now);
+        }
+      }
+
+      function createDeck() {
+        const d = [];
+        for (const s of SUITS) {
+          for (const r of RANKS) {
+            d.push({ rank: r, suit: s, val: RANK_VAL[r] });
+          }
+        }
+        for (let i = d.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [d[i], d[j]] = [d[j], d[i]];
+        }
+        return d;
+      }
+
+      function evaluateHandStrength(holeCards, boardCards) {
+        const all = [...(holeCards || []), ...(boardCards || [])];
+        if (!all.length) return { score: 0, label: "Belum ada kartu" };
+        const byRank = {};
+        const bySuit = {};
+        for (const c of all) {
+          byRank[c.rank] = (byRank[c.rank] || 0) + 1;
+          bySuit[c.suit] = (bySuit[c.suit] || 0) + 1;
+        }
+        const counts = Object.values(byRank).sort((a, b) => b - a);
+        const maxSuit = Math.max(...Object.values(bySuit));
+        const highVal = Math.max(...all.map((c) => c.val));
+
+        if (maxSuit >= 5) return { score: 600 + highVal, label: "Flush Draw / Flush" };
+        if (counts[0] >= 4) return { score: 800 + highVal, label: "Four of a Kind" };
+        if (counts[0] >= 3 && (counts[1] || 0) >= 2) return { score: 700 + highVal, label: "Full House" };
+        if (counts[0] >= 3) return { score: 400 + highVal, label: "Three of a Kind" };
+        if (counts[0] >= 2 && (counts[1] || 0) >= 2) return { score: 300 + highVal, label: "Two Pair" };
+        if (counts[0] >= 2) return { score: 200 + highVal, label: "One Pair" };
+        return { score: 100 + highVal, label: "High Card (" + (RANKS[highVal - 2] || "") + ")" };
+      }
+
+      function renderCardEl(card, hidden = false) {
+        const el = document.createElement("div");
+        if (hidden || !card) {
+          el.className = "card back";
+          el.textContent = "♠";
+          return el;
+        }
+        const isRed = card.suit === "♥" || card.suit === "♦";
+        el.className = "card" + (isRed ? " red" : "");
+        el.innerHTML =
+          '<div class="card-top">' + card.rank + card.suit + '</div>' +
+          '<div class="card-mid">' + card.suit + '</div>' +
+          '<div class="card-bot">' + card.rank + card.suit + '</div>';
+        return el;
+      }
+
+      function pushLog(msg) {
+        const time = new Date().toLocaleTimeString("id-ID", { hour12: false });
+        app.logs.unshift("[" + time + "] " + msg);
+        if (app.logs.length > 50) app.logs.length = 50;
+        const box = $("game-log");
+        if (box) {
+          box.innerHTML = app.logs.map((l) => '<div class="log-line">' + l + "</div>").join("");
+        }
+      }
+
+      function finishRoundWithWinner(winner, reasonText) {
+        app.stage = "Showdown";
+        const prize = app.pot;
+        if (winner) {
+          winner.chips += prize;
+        }
+        app.pot = 0;
+        app.winnerSummary = (winner ? winner.name : "Pemain") + " menang " + prize + " poin — " + reasonText + ". Klik '↻ Ronde Baru' untuk lanjut!";
+        pushLog("Ronde selesai: " + app.winnerSummary);
+        clearBotTimer();
+      }
+
+      function startNewHand(resetChips = false) {
+        clearBotTimer();
+        app.deck = createDeck();
+        app.community = [];
+        app.stage = "Pre-Flop";
+        app.pot = 0;
+        app.winnerSummary = "";
+
+        if (resetChips || !app.players.length) {
+          if (app.mode === "bot") {
+            app.players = [
+              { id: "p1", name: "Kamu", isBot: false, chips: 1000, bet: 0, folded: false, acted: false, cards: [] },
+              { id: "bot", name: "Bot Pelatih", isBot: true, chips: 1000, bet: 0, folded: false, acted: false, cards: [] }
+            ];
+          } else {
+            const count = parseInt(($("local-player-count") && $("local-player-count").value) || "2", 10);
+            app.players = [];
+            for (let i = 1; i <= count; i++) {
+              const nm = ($("local-p" + i) && $("local-p" + i).value.trim()) || ("Pemain " + i);
+              app.players.push({ id: "lp" + i, name: nm, isBot: false, chips: 1000, bet: 0, folded: false, acted: false, cards: [] });
+            }
+          }
+        }
+
+        for (const p of app.players) {
+          if (p.chips <= 0) p.chips = 1000;
+          p.bet = 0;
+          p.folded = false;
+          p.acted = false;
+          p.cards = [app.deck.pop(), app.deck.pop()];
+          const ante = Math.min(20, p.chips);
+          p.chips -= ante;
+          p.bet = ante;
+          app.pot += ante;
+        }
+
+        app.currentBet = 20;
+        app.turnIndex = 0;
+        app.localHiddenForTurn = app.mode === "local" && app.players.length > 1;
+        app.logs = [];
+        pushLog("Ronde baru dimulai (" + app.stage + "). Tiap pemain pasang 20 poin. Pot: " + app.pot);
+        renderGame();
+        scheduleBotIfNeeded();
+      }
+
+      function advanceStageOrShowdown() {
+        for (const p of app.players) {
+          p.bet = 0;
+          p.acted = false;
+        }
+        app.currentBet = 0;
+
+        if (app.stage === "Pre-Flop") {
+          app.stage = "The Flop";
+          app.community.push(app.deck.pop(), app.deck.pop(), app.deck.pop());
+          pushLog("The Flop dibuka: " + app.community.map((c) => c.rank + c.suit).join(" "));
+        } else if (app.stage === "The Flop") {
+          app.stage = "The Turn";
+          app.community.push(app.deck.pop());
+          pushLog("The Turn dibuka: " + app.community.map((c) => c.rank + c.suit).join(" "));
+        } else if (app.stage === "The Turn") {
+          app.stage = "The River";
+          app.community.push(app.deck.pop());
+          pushLog("The River dibuka: " + app.community.map((c) => c.rank + c.suit).join(" "));
+        } else {
+          const contenders = app.players.filter((p) => !p.folded);
+          let winner = contenders[0];
+          let bestEval = evaluateHandStrength(winner.cards, app.community);
+          for (const c of contenders.slice(1)) {
+            const ev = evaluateHandStrength(c.cards, app.community);
+            if (ev.score > bestEval.score) {
+              bestEval = ev;
+              winner = c;
+            }
+          }
+          finishRoundWithWinner(winner, "Showdown (" + bestEval.label + ")");
+        }
+      }
+
+      function stepTurnOrRound() {
+        const active = app.players.filter((p) => !p.folded);
+        if (active.length <= 1) {
+          finishRoundWithWinner(active[0], "lawan Fold");
+          return;
+        }
+
+        const allActedAndMatched = active.every((p) => p.acted && p.bet === app.currentBet);
+        if (allActedAndMatched) {
+          advanceStageOrShowdown();
+          if (app.stage !== "Showdown") {
+            const firstIdx = app.players.findIndex((p) => !p.folded);
+            app.turnIndex = firstIdx >= 0 ? firstIdx : 0;
+            if (app.mode === "local" && app.players.length > 1) {
+              app.localHiddenForTurn = true;
+            }
+          }
+          return;
+        }
+
+        let nextIdx = (app.turnIndex + 1) % app.players.length;
+        let guard = 0;
+        while (app.players[nextIdx].folded && guard < app.players.length) {
+          nextIdx = (nextIdx + 1) % app.players.length;
+          guard++;
+        }
+        app.turnIndex = nextIdx;
+        if (app.mode === "local" && app.players.length > 1) {
+          app.localHiddenForTurn = true;
+        }
+      }
+
+      function performPlayerAction(type, raiseVal = 20) {
+        if (app.stage === "Showdown") return;
+        const player = app.players[app.turnIndex];
+        if (!player || player.folded) return;
+
+        if (type === "fold") {
+          player.folded = true;
+          player.acted = true;
+          pushLog(player.name + " memilih Fold.");
+        } else if (type === "check_call") {
+          const diff = Math.max(0, app.currentBet - player.bet);
+          const paid = Math.min(diff, player.chips);
+          player.chips -= paid;
+          player.bet += paid;
+          player.acted = true;
+          app.pot += paid;
+          pushLog(player.name + (paid > 0 ? " Call " + paid : " Check") + ".");
+        } else if (type === "raise") {
+          const amt = Math.max(20, parseInt(raiseVal, 10) || 20);
+          const diff = Math.max(0, app.currentBet - player.bet);
+          const totalNeed = Math.min(diff + amt, player.chips);
+          player.chips -= totalNeed;
+          player.bet += totalNeed;
+          player.acted = true;
+          app.pot += totalNeed;
+          if (player.bet > app.currentBet) {
+            app.currentBet = player.bet;
+            for (const other of app.players) {
+              if (other.id !== player.id && !other.folded) {
+                other.acted = false;
+              }
+            }
+          }
+          pushLog(player.name + " Raise menjadi " + player.bet + ".");
+        }
+
+        stepTurnOrRound();
+        renderGame();
+        scheduleBotIfNeeded();
+      }
+
+      function scheduleBotIfNeeded() {
+        clearBotTimer();
+        if (app.mode !== "bot" || app.stage === "Showdown") return;
+        const cur = app.players[app.turnIndex];
+        if (!cur || !cur.isBot || cur.folded) return;
+
+        app.botTimer = setTimeout(() => {
+          if (app.mode !== "bot" || app.stage === "Showdown") return;
+          const ev = evaluateHandStrength(cur.cards, app.community);
+          const needCall = Math.max(0, app.currentBet - cur.bet);
+          if (needCall > 40 && ev.score < 200) {
+            performPlayerAction("fold");
+          } else if (ev.score >= 300 && cur.chips >= 40) {
+            performPlayerAction("raise", 20);
+          } else {
+            performPlayerAction("check_call");
+          }
+        }, 420);
+      }
+
+      function renderGame() {
+        const modeBadge = $("game-mode-badge");
+        const stageBadge = $("game-stage-badge");
+        const potBadge = $("game-pot-badge");
+        if (modeBadge) {
+          modeBadge.textContent = app.mode === "bot" ? "Mode: VS Bot" : "Mode: Mabar 1 HP";
+        }
+        if (stageBadge) stageBadge.textContent = "Tahap: " + app.stage;
+        if (potBadge) potBadge.textContent = "Pot: " + app.pot;
+
+        const commEl = $("community-cards");
+        if (commEl) {
+          commEl.innerHTML = "";
+          for (let i = 0; i < 5; i++) {
+            commEl.appendChild(renderCardEl(app.community[i] || null, !app.community[i]));
+          }
+        }
+
+        const currentPlayer = app.players[app.turnIndex] || app.players[0];
+        const shield = $("privacy-shield");
+        const actionPanel = $("action-panel");
+
+        if (shield && actionPanel) {
+          if (app.mode === "local" && app.localHiddenForTurn && app.stage !== "Showdown") {
+            shield.style.display = "block";
+            actionPanel.style.display = "none";
+            const pText = $("privacy-text");
+            if (pText && currentPlayer) {
+              pText.textContent = "Giliran berikutnya: " + currentPlayer.name + ". Tekan tombol di bawah saat sudah siap melihat kartu.";
+            }
+          } else {
+            shield.style.display = "none";
+            actionPanel.style.display = "block";
+          }
+        }
+
+        const seatsEl = $("seats-container");
+        if (seatsEl) {
+          seatsEl.innerHTML = "";
+          app.players.forEach((p, idx) => {
+            const seat = document.createElement("div");
+            seat.className = "seat-box" + (idx === app.turnIndex && app.stage !== "Showdown" ? " active-turn" : "");
+            const hideCards =
+              (p.isBot && app.stage !== "Showdown") ||
+              (app.mode === "local" && (app.localHiddenForTurn || (idx !== app.turnIndex && app.stage !== "Showdown")));
+
+            const header = document.createElement("div");
+            header.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;";
+            header.innerHTML =
+              "<strong>" + p.name + (p.folded ? " (Fold)" : "") + "</strong>" +
+              '<span style="color:var(--gold);font-weight:700;">' + p.chips + " pts</span>";
+
+            const sub = document.createElement("div");
+            sub.style.cssText = "font-size:0.78rem;color:var(--muted);margin-bottom:4px;";
+            sub.textContent = "Taruhan ronde ini: " + p.bet;
+
+            const row = document.createElement("div");
+            row.className = "cards-row";
+            row.style.minHeight = "70px";
+            row.style.margin = "4px 0 0";
+            (p.cards || []).forEach((c) => {
+              const cardEl = renderCardEl(c, hideCards);
+              cardEl.style.width = "50px";
+              cardEl.style.height = "70px";
+              row.appendChild(cardEl);
+            });
+
+            seat.appendChild(header);
+            seat.appendChild(sub);
+            seat.appendChild(row);
+            seatsEl.appendChild(seat);
+          });
+        }
+
+        const winBanner = $("winner-banner");
+        if (winBanner) {
+          if (app.stage === "Showdown" && app.winnerSummary) {
+            winBanner.style.display = "block";
+            winBanner.textContent = "🏆 " + app.winnerSummary;
+          } else {
+            winBanner.style.display = "none";
+            winBanner.textContent = "";
+          }
+        }
+
+        const turnLabel = $("active-turn-label");
+        const evalLabel = $("hand-eval-label");
+        const coachBox = $("coach-tip-box");
+        const checkCallBtn = $("btn-check-call");
+
+        if (currentPlayer) {
+          const needCall = Math.max(0, app.currentBet - currentPlayer.bet);
+          if (checkCallBtn) {
+            checkCallBtn.textContent = needCall > 0 ? "Call (" + needCall + ")" : "Check";
+          }
+          if (turnLabel) {
+            turnLabel.textContent = app.stage === "Showdown"
+              ? "Ronde Selesai"
+              : "Giliran: " + currentPlayer.name + " | Meja: " + app.currentBet;
+          }
+          const ev = evaluateHandStrength(currentPlayer.cards, app.community);
+          if (evalLabel) {
+            evalLabel.textContent = "Kombinasi " + currentPlayer.name + ": " + ev.label;
+          }
+          if (coachBox) {
+            coachBox.innerHTML =
+              "<strong>Coach Tip (" + app.stage + "):</strong> Tangan terdeteksi sebagai <strong>" +
+              ev.label +
+              "</strong>. " +
+              (needCall > 0
+                ? "Butuh " + needCall + " poin untuk Call ke pot " + app.pot + "."
+                : "Tidak ada tambahan taruhan untuk Check saat ini.");
+          }
+        }
+
+        const disabled = app.stage === "Showdown" || !currentPlayer || currentPlayer.isBot;
+        if ($("btn-fold")) $("btn-fold").disabled = disabled;
+        if ($("btn-check-call")) $("btn-check-call").disabled = disabled;
+        if ($("btn-raise")) $("btn-raise").disabled = disabled;
+      }
+
+      async function handleCreateOnlineRoom() {
+        showOnlineSetupError("");
+        const nameInput = $("online-player-name");
+        const pinInput = $("online-room-pin");
+        const accessSelect = $("online-room-access");
+
+        const playerName = (nameInput && nameInput.value.trim()) || "Pemain Host";
+        let pin = (pinInput && pinInput.value.replace(/\D/g, "")) || generateNumericPin(6);
+        if (pin.length < 4) pin = generateNumericPin(6);
+        if (pinInput) pinInput.value = pin;
+
+        const accessMode = (accessSelect && accessSelect.value) || "pin";
+        const playerId = "p_" + Math.random().toString(36).slice(2, 8);
+
+        const state = await fetchBinState();
+        const room = {
+          pin,
+          accessMode,
+          createdAt: Date.now(),
+          status: "lobby",
+          players: [{ id: playerId, name: playerName, isHost: true, chips: 1000 }]
+        };
+        state.rooms[pin] = room;
+        await saveBinState(state);
+
+        app.online.pin = pin;
+        app.online.playerId = playerId;
+        app.online.playerName = playerName;
+        app.online.accessMode = accessMode;
+        app.online.roomData = room;
+
+        renderOnlineLobby(room);
+        startOnlinePolling();
+      }
+
+      async function handleJoinOnlineRoom() {
+        showOnlineSetupError("");
+        const nameInput = $("online-player-name");
+        const pinInput = $("online-room-pin");
+
+        const playerName = (nameInput && nameInput.value.trim()) || "Pemain Tamu";
+        const pin = (pinInput && pinInput.value.replace(/\D/g, "")) || "";
+        if (pin.length < 4) {
+          showOnlineSetupError("Masukkan sandi angka room minimal 4 digit terlebih dahulu.");
+          return;
+        }
+
+        const state = await fetchBinState();
+        const room = state.rooms && state.rooms[pin];
+        if (!room) {
+          showOnlineSetupError("Room dengan sandi angka " + pin + " belum ditemukan. Buat room baru atau periksa sandi.");
+          return;
+        }
+
+        const playerId = "p_" + Math.random().toString(36).slice(2, 8);
+        if (!room.players.some((p) => p.name === playerName)) {
+          room.players.push({ id: playerId, name: playerName, isHost: false, chips: 1000 });
+        }
+        state.rooms[pin] = room;
+        await saveBinState(state);
+
+        app.online.pin = pin;
+        app.online.playerId = playerId;
+        app.online.playerName = playerName;
+        app.online.roomData = room;
+
+        renderOnlineLobby(room);
+        startOnlinePolling();
+      }
+
+      function renderOnlineLobby(room) {
+        const card = $("online-lobby-card");
+        if (!card || !room) return;
+        card.style.display = "block";
+        if ($("lobby-pin-display")) $("lobby-pin-display").textContent = room.pin;
+        if ($("lobby-access-label")) {
+          $("lobby-access-label").textContent =
+            room.accessMode === "public" ? "Akses: Publik / Terbuka" : "Akses: Terkunci Sandi Angka";
+        }
+        const list = $("lobby-players-list");
+        if (list) {
+          list.innerHTML = (room.players || [])
+            .map(
+              (p) =>
+                '<div class="seat-box"><strong>' +
+                p.name +
+                (p.isHost ? " (Host)" : "") +
+                '</strong><div style="font-size:0.84rem;color:var(--muted);">Saldo: ' +
+                (p.chips || 1000) +
+                " pts</div></div>"
+            )
+            .join("");
+        }
+      }
+
+      function startOnlinePolling() {
+        if (app.online.pollTimer) clearInterval(app.online.pollTimer);
+        app.online.pollTimer = setInterval(async () => {
+          if (!app.online.pin) return;
+          const state = await fetchBinState();
+          const room = state.rooms && state.rooms[app.online.pin];
+          if (room) {
+            app.online.roomData = room;
+            renderOnlineLobby(room);
+          }
+        }, 2500);
+      }
+
+      function leaveOnlineRoom() {
+        if (app.online.pollTimer) {
+          clearInterval(app.online.pollTimer);
+          app.online.pollTimer = null;
+        }
+        app.online.pin = "";
+        app.online.roomData = null;
+        const card = $("online-lobby-card");
+        if (card) card.style.display = "none";
+      }
+
+      function renderLearnAcademy() {
+        const listEl = $("hand-rankings-list");
+        if (listEl) {
+          listEl.innerHTML = HAND_RANKINGS.map(
+            (h) =>
+              '<div class="learn-card"><strong>#' +
+              h.rank +
+              " — " +
+              h.name +
+              '</strong><p class="mode-desc" style="margin-top:4px;">' +
+              h.desc +
+              "</p></div>"
+          ).join("");
+        }
+
+        const quizEl = $("quiz-container");
+        if (quizEl) {
+          const item = QUIZ_QUESTIONS[app.quizIndex % QUIZ_QUESTIONS.length];
+          quizEl.innerHTML =
+            '<div style="font-size:0.82rem;color:var(--gold);margin-bottom:6px;">Soal ' +
+            ((app.quizIndex % QUIZ_QUESTIONS.length) + 1) +
+            " dari " +
+            QUIZ_QUESTIONS.length +
+            "</div>" +
+            '<h4 style="margin-bottom:12px;">' +
+            item.q +
+            "</h4>" +
+            '<div class="inline-row" style="margin-bottom:12px;">' +
+            item.options
+              .map(
+                (opt, i) =>
+                  '<button class="btn btn-sm quiz-opt-btn" data-opt="' +
+                  i +
+                  '" type="button">' +
+                  opt +
+                  "</button>"
+              )
+              .join("") +
+            "</div>" +
+            '<div id="quiz-feedback" style="font-size:0.88rem;color:#cbd5e1;"></div>' +
+            '<div style="margin-top:12px;"><button id="btn-next-quiz" class="btn btn-sm btn-gold" type="button">Soal Berikutnya →</button></div>';
+
+          quizEl.querySelectorAll(".quiz-opt-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const chosen = parseInt(btn.getAttribute("data-opt"), 10);
+              const fb = $("quiz-feedback");
+              if (!fb) return;
+              if (chosen === item.answer) {
+                fb.innerHTML = '<span style="color:#4ade80;font-weight:700;">Benar!</span> ' + item.explain;
+              } else {
+                fb.innerHTML = '<span style="color:#f87171;font-weight:700;">Kurang tepat.</span> ' + item.explain;
+              }
+            });
+          });
+
+          const nextBtn = $("btn-next-quiz");
+          if (nextBtn) {
+            nextBtn.addEventListener("click", () => {
+              app.quizIndex = (app.quizIndex + 1) % QUIZ_QUESTIONS.length;
+              renderLearnAcademy();
+            });
+          }
+        }
+      }
+
+      function bindEvents() {
+        if ($("btn-home")) {
+          $("btn-home").addEventListener("click", () => {
+            leaveOnlineRoom();
+            showScreen("main-menu-screen");
+          });
+        }
+        if ($("mabar-back-home")) {
+          $("mabar-back-home").addEventListener("click", () => {
+            leaveOnlineRoom();
+            showScreen("main-menu-screen");
+          });
+        }
+        if ($("learn-back-home")) {
+          $("learn-back-home").addEventListener("click", () => showScreen("main-menu-screen"));
+        }
+
+        if ($("menu-open-bot")) {
+          $("menu-open-bot").addEventListener("click", () => {
+            app.mode = "bot";
+            showScreen("game-screen");
+            startNewHand(true);
+          });
+        }
+
+        if ($("menu-open-mabar")) {
+          $("menu-open-mabar").addEventListener("click", () => {
+            showOnlineSetupError("");
+            if ($("online-room-pin") && !$("online-room-pin").value) {
+              $("online-room-pin").value = generateNumericPin(6);
+            }
+            showScreen("mabar-setup-screen");
+          });
+        }
+
+        if ($("menu-open-learn")) {
+          $("menu-open-learn").addEventListener("click", () => {
+            renderLearnAcademy();
+            showScreen("learn-screen");
+          });
+        }
+
+        if ($("tab-mabar-local")) {
+          $("tab-mabar-local").addEventListener("click", () => {
+            $("tab-mabar-local").classList.add("active");
+            $("tab-mabar-online").classList.remove("active");
+            $("mabar-local-panel").style.display = "block";
+            $("mabar-online-panel").style.display = "none";
+          });
+        }
+
+        if ($("tab-mabar-online")) {
+          $("tab-mabar-online").addEventListener("click", () => {
+            $("tab-mabar-online").classList.add("active");
+            $("tab-mabar-local").classList.remove("active");
+            $("mabar-online-panel").style.display = "block";
+            $("mabar-local-panel").style.display = "none";
+          });
+        }
+
+        if ($("btn-gen-pin")) {
+          $("btn-gen-pin").addEventListener("click", () => {
+            if ($("online-room-pin")) $("online-room-pin").value = generateNumericPin(6);
+          });
+        }
+
+        if ($("btn-copy-pin")) {
+          $("btn-copy-pin").addEventListener("click", async () => {
+            const val = ($("online-room-pin") && $("online-room-pin").value) || "";
+            const ok = await copyTextToClipboardFallback(val);
+            if ($("btn-copy-pin")) $("btn-copy-pin").textContent = ok ? "✓ Tersalin" : "📋 Salin";
+            setTimeout(() => {
+              if ($("btn-copy-pin")) $("btn-copy-pin").textContent = "📋 Salin";
+            }, 1400);
+          });
+        }
+
+        if ($("btn-copy-bin-url")) {
+          $("btn-copy-bin-url").addEventListener("click", async () => {
+            await copyTextToClipboardFallback(getEndpointUrl());
+            if ($("btn-copy-bin-url")) $("btn-copy-bin-url").textContent = "✓ URL Tersalin";
+            setTimeout(() => {
+              if ($("btn-copy-bin-url")) $("btn-copy-bin-url").textContent = "📋 Salin URL Aktif";
+            }, 1400);
+          });
+        }
+
+        if ($("btn-reset-default-url")) {
+          $("btn-reset-default-url").addEventListener("click", () => {
+            if ($("online-custom-url")) $("online-custom-url").value = DEFAULT_JSONBIN_URL;
+            try { localStorage.setItem(STORAGE_KEY_CUSTOM_URL, DEFAULT_JSONBIN_URL); } catch (e) {}
+            setSyncStatus("URL Default Dipulihkan", new Date().toLocaleTimeString("id-ID", { hour12: false }));
+          });
+        }
+
+        if ($("btn-manual-sync")) {
+          $("btn-manual-sync").addEventListener("click", async () => {
+            const state = await fetchBinState();
+            if (app.online.pin && state.rooms && state.rooms[app.online.pin]) {
+              app.online.roomData = state.rooms[app.online.pin];
+              renderOnlineLobby(app.online.roomData);
+            }
+          });
+        }
+
+        if ($("btn-create-online-room")) {
+          $("btn-create-online-room").addEventListener("click", handleCreateOnlineRoom);
+        }
+
+        if ($("btn-join-online-room")) {
+          $("btn-join-online-room").addEventListener("click", handleJoinOnlineRoom);
+        }
+
+        if ($("btn-leave-online-room")) {
+          $("btn-leave-online-room").addEventListener("click", leaveOnlineRoom);
+        }
+
+        if ($("btn-start-online-match")) {
+          $("btn-start-online-match").addEventListener("click", () => {
+            const roomPlayers = (app.online.roomData && app.online.roomData.players) || [];
+            if (roomPlayers.length < 2) {
+              showOnlineSetupError("Minimal 2 pemain di lobi untuk memulai ronde.");
+              return;
+            }
+            app.mode = "local";
+            app.players = roomPlayers.map((rp) => ({
+              id: rp.id,
+              name: rp.name,
+              isBot: false,
+              chips: rp.chips || 1000,
+              bet: 0,
+              folded: false,
+              acted: false,
+              cards: []
+            }));
+            showScreen("game-screen");
+            startNewHand(false);
+          });
+        }
+
+        if ($("btn-start-local-game")) {
+          $("btn-start-local-game").addEventListener("click", () => {
+            app.mode = "local";
+            showScreen("game-screen");
+            startNewHand(true);
+          });
+        }
+
+        if ($("btn-reveal-turn")) {
+          $("btn-reveal-turn").addEventListener("click", () => {
+            app.localHiddenForTurn = false;
+            renderGame();
+          });
+        }
+
+        if ($("btn-fold")) {
+          $("btn-fold").addEventListener("click", () => performPlayerAction("fold"));
+        }
+        if ($("btn-check-call")) {
+          $("btn-check-call").addEventListener("click", () => performPlayerAction("check_call"));
+        }
+        if ($("btn-raise")) {
+          $("btn-raise").addEventListener("click", () => {
+            const rv = $("raise-amount") ? $("raise-amount").value : 20;
+            performPlayerAction("raise", rv);
+          });
+        }
+        if ($("btn-new-hand")) {
+          $("btn-new-hand").addEventListener("click", () => startNewHand(false));
+        }
+        if ($("btn-reset-chips")) {
+          $("btn-reset-chips").addEventListener("click", () => startNewHand(true));
+        }
+
+        document.querySelectorAll(".learn-tab").forEach((tabBtn) => {
+          tabBtn.addEventListener("click", () => {
+            const target = tabBtn.getAttribute("data-learn-tab");
+            document.querySelectorAll(".learn-tab").forEach((b) => b.classList.remove("active"));
+            tabBtn.classList.add("active");
+            document.querySelectorAll(".learn-content").forEach((c) => {
+              c.style.display = c.id === "learn-tab-" + target ? "block" : "none";
+            });
+          });
+        });
+      }
+
+      try {
+        try {
+          const savedKey = localStorage.getItem(STORAGE_KEY_MASTER);
+          if (savedKey && $("online-master-key")) {
+            $("online-master-key").value = savedKey;
+          }
+          const savedUrl = localStorage.getItem(STORAGE_KEY_CUSTOM_URL);
+          if (savedUrl && $("online-custom-url")) {
+            $("online-custom-url").value = savedUrl;
+          }
+        } catch (e) {}
+
+        bindEvents();
+        renderLearnAcademy();
+        showScreen("main-menu-screen");
+      } catch (err) {
+        console.error("Init error:", err);
+        showScreen("main-menu-screen");
+      }
+    })();
+  </script>
+</body>
+</html>
